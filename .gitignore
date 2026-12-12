@@ -1,0 +1,7 @@
+.env.private
+client-handover.txt
+keys.json
+queue.json
+uploads/
+results/
+__pycache__/
