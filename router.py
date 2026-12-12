@@ -35,12 +35,17 @@ STYLES = {
 BLOCKED = re.compile(r"\b(nude|naked|sexy|bikini|child|children|kid|minor|teen)\b", re.I)
 SIZES = {"1024x1024", "1024x1536", "1536x1024"}
 IMG_EXTS = {"webp", "jpg", "jpeg", "png"}
-EDIT_TEMPLATE = ("Put this exact saree on an elegant adult Indian woman model standing against a clean white "
-  "background, full outfit visible head to toe, modest traditional draping, photorealistic fashion catalog "
-  "photo, soft studio lighting. Preserve the saree's exact design from the input image: same base color, "
-  "same border pattern and width, same pallu design, same motifs, embroidery and zari detailing, same fabric "
-  "texture and sheen. Do not change, add, remove, or invent any design element; the saree on the model must "
-  "match the input saree's detailing as closely as possible. No text, no watermark, no other people.")
+EDIT_TEMPLATE = ("Create a professional saree catalog collage image with this exact saree, clean white studio "
+  "background, photorealistic fashion catalog photography, soft even lighting. Layout: one large full-length "
+  "front view of an elegant adult Indian woman model wearing the saree on the left side (about 60 percent of "
+  "the width, full outfit visible head to toe, modest traditional draping), and a vertical column of four "
+  "smaller panels on the right side: top panel a close-up of the upper body and shoulder drape, second panel "
+  "a close-up of the saree fabric showing its motifs and texture, third panel a close-up of the border and "
+  "pallu zari work, bottom panel a back view showing the blouse back and pallu drape. The same model and the "
+  "same saree in every panel. Preserve the saree's exact design from the input image in all panels: same base "
+  "color, same border pattern and width, same pallu design, same motifs, embroidery and zari detailing, same "
+  "fabric texture and sheen. Do not change, add, remove, or invent any design element; the saree in every "
+  "panel must match the input saree's detailing as closely as possible. No text, no watermark, no other people.")
 (DATA / "uploads").mkdir(exist_ok=True); (DATA / "results").mkdir(exist_ok=True)
 
 def providers():
