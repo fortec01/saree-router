@@ -47,21 +47,32 @@ SINGLE_TEMPLATE = ("Put this exact saree on a stunningly beautiful young adult I
   "and width, same pallu design, same motifs, embroidery and zari detailing, same fabric texture and "
   "sheen. Do not change, add, remove, or invent any design element; the saree on the model must match the "
   "input saree's detailing as closely as possible. No text, no watermark, no other people.")
-COLLAGE_TEMPLATE = ("Create a professional saree catalog collage image with this exact saree, clean white studio "
-  "background, photorealistic fashion catalog photography, soft even lighting. Layout: one large full-length "
-  "front view of a stunningly beautiful young adult Indian fashion model in her mid-20s wearing the saree on "
-  "the left side (about 60 percent of the width, full outfit visible head to toe, modest traditional draping). "
-  "She must look genuinely pretty and glamorous: flawless glowing skin, striking symmetrical facial features, "
-  "expressive eyes, radiant warm smile, elegant glamorous makeup, long lustrous hair, beauty-editorial "
-  "high-fashion catalog look, graceful confident pose with one hand lightly holding the pallu, tasteful "
-  "traditional jewellery with jhumka earrings, a simple necklace and bangles. And a vertical column of four "
-  "smaller panels on the right side: top panel a smiling beauty close-up of her face, upper body and shoulder drape, second panel "
-  "a close-up of the saree fabric showing its motifs and texture, third panel a close-up of the border and "
-  "pallu zari work, bottom panel a back view showing the blouse back and pallu drape. The same model and the "
-  "same saree in every panel. Preserve the saree's exact design from the input image in all panels: same base "
-  "color, same border pattern and width, same pallu design, same motifs, embroidery and zari detailing, same "
-  "fabric texture and sheen. Do not change, add, remove, or invent any design element; the saree in every "
-  "panel must match the input saree's detailing as closely as possible. No text, no watermark, no other people.")
+SIDE_TEMPLATE = ("Put this exact saree on a stunningly beautiful young adult Indian fashion model in her "
+  "mid-20s standing in a graceful side profile view against a clean white background, one single "
+  "full-length side view only, full outfit visible head to toe, modest traditional draping, photorealistic "
+  "fashion catalog photo, soft studio lighting. She must look genuinely pretty and glamorous: flawless "
+  "glowing skin, elegant glamorous makeup, long lustrous hair, serene gentle smile in profile, "
+  "beauty-editorial high-fashion catalog look, graceful confident side pose with one hand lightly holding "
+  "the pallu, tasteful traditional jewellery with jhumka earrings, a simple necklace and bangles. The side "
+  "view must clearly show the saree's drape silhouette, the fall of the pallu and the border running down "
+  "the side. One single side-view image only: no front view, no back view, no collage, no detail panels, "
+  "no split frames. Preserve the saree's exact design from the input image: same base color, same border "
+  "pattern and width, same pallu design, same motifs, embroidery and zari detailing, same fabric texture "
+  "and sheen. Do not change, add, remove, or invent any design element; the saree on the model must match "
+  "the input saree's detailing as closely as possible. No text, no watermark, no other people.")
+BACK_TEMPLATE = ("Put this exact saree on a stunningly beautiful young adult Indian fashion model in her "
+  "mid-20s standing with her back to the camera against a clean white background, one single full-length "
+  "back view only, full outfit visible head to toe, modest traditional draping, photorealistic fashion "
+  "catalog photo, soft studio lighting. The back view must clearly show the blouse back design, the pallu "
+  "draped over the shoulder, and the border and pallu detailing from behind. Her head is turned slightly "
+  "over one shoulder with a gentle smile, face partially visible: genuinely pretty and glamorous, flawless "
+  "glowing skin, elegant glamorous makeup, long lustrous hair, beauty-editorial high-fashion catalog "
+  "look, graceful confident pose, tasteful traditional jewellery with jhumka earrings and bangles. One "
+  "single back-view image only: no front view, no side view, no collage, no detail panels, no split "
+  "frames. Preserve the saree's exact design from the input image: same base color, same border pattern "
+  "and width, same pallu design, same motifs, embroidery and zari detailing, same fabric texture and "
+  "sheen. Do not change, add, remove, or invent any design element; the saree on the model must match the "
+  "input saree's detailing as closely as possible. No text, no watermark, no other people.")
 (DATA / "uploads").mkdir(exist_ok=True); (DATA / "results").mkdir(exist_ok=True)
 
 def providers():
@@ -213,11 +224,18 @@ class H(BaseHTTPRequestHandler):
                 if not img_data or len(img_data) > 15_000_000: return self._err(400, "invalid_image_size", "Image must be under 15 MB")
                 if len(prompt) > 300: return self._err(400, "invalid_prompt", "Notes must be under 300 characters")
                 style = "model-white-bg"
-                out_style = (b.get("output") or "").strip().lower()
-                wants_collage = out_style in ("collage", "catalog", "catalog-collage") or any(
-                    k in prompt.lower() for k in ("collage", "side view", "back view", "side and back",
-                    "detail panel", "panels", "catalog layout", "multi view", "multiple views"))
-                template = COLLAGE_TEMPLATE if wants_collage else SINGLE_TEMPLATE
+                out_style = (b.get("output") or "").strip().lower().replace("_", "-")
+                low = prompt.lower()
+                side_at = min([low.find(k) for k in ("side view", "sideview", "side profile") if k in low] or [-1])
+                back_at = min([low.find(k) for k in ("back view", "backview", "back side") if k in low] or [-1])
+                if out_style in ("side", "sideview", "side-view", "side-profile"): view = "side"
+                elif out_style in ("back", "backview", "back-view"): view = "back"
+                elif out_style in ("single", "front", "frontview", "front-view"): view = "single"
+                elif side_at >= 0 and back_at >= 0: view = "side" if side_at < back_at else "back"
+                elif side_at >= 0: view = "side"
+                elif back_at >= 0: view = "back"
+                else: view = "single"
+                template = {"single": SINGLE_TEMPLATE, "side": SIDE_TEMPLATE, "back": BACK_TEMPLATE}[view]
                 full_prompt = template + (f" Client notes: {prompt}" if prompt else "")
             else:
                 style = b.get("style") or "catalog-mannequin"
@@ -241,7 +259,7 @@ class H(BaseHTTPRequestHandler):
                 job = {"id": jid, "object": "image.job", "key_id": k["id"], "task": task,
                        "date": today(), "created": now(), "model": model, "style": style, "size": size,
                        "prompt": prompt, "full_prompt": full_prompt,
-                       "output_style": ("collage" if (task == "saree-to-model" and wants_collage) else "single"),
+                       "output_style": (view if task == "saree-to-model" else "single"),
                        "input_image_url": None, "input_ext": None,
                        "status": "queued", "image_url": None, "error": None,
                        "eta": "a few minutes (test mode)" if model == "saree-relay" else "under a minute"}
