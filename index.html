@@ -13,6 +13,7 @@ figcaption{font-size:13px;color:#6b5a44;margin-top:6px}.muted{color:#6b5a44;font
 <label>Saree photo<input id="photo" type="file" accept="image/*"></label>
 <div class="pair"><figure id="srcfig" style="display:none"><span class="tag">YOUR SAREE</span><img id="srcimg"><figcaption>What you sent</figcaption></figure>
 <figure id="outfig" style="display:none"><span class="tag">TEST PREVIEW</span><img id="outimg"><figcaption>On model, white background</figcaption></figure></div>
+<label>Output style<select id="output"><option value="single" selected>Single model image (standing, front view)</option><option value="collage">Catalog collage (side + back views, detail panels)</option></select></label>
 <label>Notes (optional)<textarea id="notes" rows="2" placeholder="e.g. keep the pallu over the left shoulder"></textarea></label>
 <button onclick="go()">Put my saree on a model</button><p id="status" class="muted"></p></div>
 <script>
@@ -24,7 +25,7 @@ const r=new FileReader();r.onload=()=>{b64=r.result.split(',')[1];
 document.getElementById('srcimg').src=r.result;document.getElementById('srcfig').style.display='block'};r.readAsDataURL(f)});
 async function go(){const s=document.getElementById('status');
 if(!b64){s.textContent='Please choose a saree photo first.';return}s.textContent='Sending your saree…';
-const r=await fetch('/v1/images/edits',{method:'POST',headers:H(),body:JSON.stringify({task:'saree-to-model',image_base64:b64,image_ext:ext,prompt:document.getElementById('notes').value,model:'saree-relay'})});
+const r=await fetch('/v1/images/edits',{method:'POST',headers:H(),body:JSON.stringify({task:'saree-to-model',image_base64:b64,image_ext:ext,prompt:document.getElementById('notes').value,output:document.getElementById('output').value,model:'saree-relay'})});
 const j=await r.json();if(!r.ok){s.textContent=(j.error&&j.error.message)||'Something went wrong';return}
 s.textContent='Creating your model preview… a few minutes in test mode.';poll(j.id)}
 async function poll(id){const r=await fetch('/v1/images/jobs/'+id,{headers:H()});const j=await r.json();
