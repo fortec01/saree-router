@@ -246,7 +246,9 @@ class H(BaseHTTPRequestHandler):
             job = next((j for j in d["jobs"] if j["id"] == jid), None)
             if not job: return self._err(404, "job_not_found")
             b = self._body()
-            if action == "claim": job["status"] = "processing"
+            if action == "claim":
+                if job["status"] != "queued": return self._err(409, "job_already_claimed")
+                job["status"] = "processing"
             elif action == "fail": job["status"], job["error"] = "failed", (b.get("error") or "failed")[:300]
             elif action == "complete":
                 ext = (b.get("ext") or "webp").lower().lstrip(".")
