@@ -73,6 +73,23 @@ BACK_TEMPLATE = ("Put this exact saree on a stunningly beautiful young adult Ind
   "and width, same pallu design, same motifs, embroidery and zari detailing, same fabric texture and "
   "sheen. Do not change, add, remove, or invent any design element; the saree on the model must match the "
   "input saree's detailing as closely as possible. No text, no watermark, no other people.")
+COLLAGE_TEMPLATE = ("Create one portrait fashion catalog collage of this exact saree worn by a stunningly "
+  "beautiful young adult Indian fashion model in her mid-20s against a clean white background, "
+  "photorealistic fashion catalog photo, soft studio lighting. She must look genuinely pretty and "
+  "glamorous in every panel: flawless glowing skin, striking symmetrical facial features, expressive "
+  "eyes, radiant warm smile, elegant glamorous makeup, long lustrous hair, beauty-editorial high-fashion "
+  "catalog look, tasteful traditional jewellery with jhumka earrings, a simple necklace and bangles. "
+  "Layout: the left half of the image is one large full-length front view of the model standing head to "
+  "toe in a graceful confident pose with one hand lightly holding the pallu. The right half is a vertical "
+  "stack of four smaller panels separated by thin white gutters: the top panel is an upper-body close-up "
+  "of her smiling face and shoulder; the second panel is a fabric close-up showing the saree's boota and "
+  "motif detail; the third panel is a close-up of the border and zari work; the bottom panel is a back "
+  "view showing the blouse back design and the pallu draped over her shoulder. The same model wears the "
+  "same saree in every panel. Preserve the saree's exact design from the input image in every panel: same "
+  "base color, same border pattern and width, same pallu design, same motifs, embroidery and zari "
+  "detailing, same fabric texture and sheen. Do not change, add, remove, or invent any design element; "
+  "the saree must match the input saree's detailing as closely as possible. Modest traditional draping. "
+  "No text, no watermark, no other people.")
 (DATA / "uploads").mkdir(exist_ok=True); (DATA / "results").mkdir(exist_ok=True)
 
 def providers():
@@ -230,12 +247,13 @@ class H(BaseHTTPRequestHandler):
                 back_at = min([low.find(k) for k in ("back view", "backview", "back side") if k in low] or [-1])
                 if out_style in ("side", "sideview", "side-view", "side-profile"): view = "side"
                 elif out_style in ("back", "backview", "back-view"): view = "back"
-                elif out_style in ("single", "front", "frontview", "front-view"): view = "single"
+                elif out_style in ("single", "single-front", "front-single"): view = "single"
+                elif out_style in ("collage", "catalog", "catalog-collage", "front", "frontview", "front-view"): view = "collage"
                 elif side_at >= 0 and back_at >= 0: view = "side" if side_at < back_at else "back"
                 elif side_at >= 0: view = "side"
                 elif back_at >= 0: view = "back"
-                else: view = "single"
-                template = {"single": SINGLE_TEMPLATE, "side": SIDE_TEMPLATE, "back": BACK_TEMPLATE}[view]
+                else: view = "collage"
+                template = {"collage": COLLAGE_TEMPLATE, "single": SINGLE_TEMPLATE, "side": SIDE_TEMPLATE, "back": BACK_TEMPLATE}[view]
                 full_prompt = template + (f" Client notes: {prompt}" if prompt else "")
             else:
                 style = b.get("style") or "catalog-mannequin"
